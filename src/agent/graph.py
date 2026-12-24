@@ -15,17 +15,21 @@ def build_graph():
     # lang_model: ChatGoogleGenerativeAI = create_google_lm()
 
     async def thinking_node(state: GraphState):
+        """Node for agent thinking.
+        
+        Returns:
+            Updated state for next node or inference termination."""
         try:
             inf_response = await lang_model.ainvoke(state['messages'])
             ai_message: AIMessage
             if isinstance(lang_model, ChatGoogleGenerativeAI):
                 ai_message: AIMessage = inf_response
             else:
-                print(f"client response : {inf_response.content}")
+                print(f"Model inference complete. Returning AIMessage")
                 ai_message: AIMessage = inf_response.content
             state['messages'].append(ai_message)
         except Exception as e:
-            print(f"Error during model inference : {e}")
+            print(f"Error during model inference. Returning fallback AIMessage...")
             state["error"] = str(e)
             state['messages'].append(AIMessage(content = "fallback ai message"))
             return state
@@ -38,6 +42,7 @@ def build_graph():
     graph.add_edge(START, "thinking_node")
     graph.add_edge("thinking_node", END)
 
+    print("Compiling agent graph")
     compiled_graph = graph.compile()
 
     return compiled_graph

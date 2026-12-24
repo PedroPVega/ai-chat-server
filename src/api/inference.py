@@ -10,6 +10,7 @@ inf_router = APIRouter()
 
 @inf_router.post("/chat")
 async def chat_inference(query: str):
+    print("Handling '/chat' request")
     model_language: ChatOpenAI = create_lm()
     # model_language: ChatGoogleGenerativeAI = create_google_lm()
 

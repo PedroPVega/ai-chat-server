@@ -16,11 +16,13 @@ async def message(request: MessageRequest):
 
     human_message = HumanMessage(content = request.message)
 
+    print("Invoking agent object...")
     ai_message, error = await app_agent.invoke_agent(
         conversation = [],
         human_message = human_message
     )
 
+    print("Inference with agent object complete, returning response...")
     response = MessageResponse(
         user_id=request.user_id,
         conv_session_id=request.conv_session_id,
@@ -37,11 +39,13 @@ async def message(request: MessageRequest) -> AsyncIterable[ServerSentEvent]:
 
     human_message = HumanMessage(content = request.message)
 
+    print("Invoking agent object...")
     ai_message, error = await app_agent.invoke_agent(
         conversation = [],
         human_message = human_message
     )
 
+    print("Inference with agent object complete, yielding response...")
     response = MessageResponse(
         user_id=request.user_id,
         conv_session_id=request.conv_session_id,
