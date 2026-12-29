@@ -23,7 +23,7 @@ dependencies = [
 package = false
 
 [project.scripts]
-ai-chat-server = "ai_chat_server:main"
+ai-chat-server = "ai-chat-server:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
