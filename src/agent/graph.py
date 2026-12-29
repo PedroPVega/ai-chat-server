@@ -1,4 +1,8 @@
+# LangGraph's imports
 from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import InMemorySaver
+
+# LangChain's imports
 from langchain_openai import ChatOpenAI
 from langchain.messages import HumanMessage, AIMessage, AnyMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -8,7 +12,7 @@ from langfuse.langchain import CallbackHandler
 
 from src.schemas import GraphState, create_lm, create_google_lm
 
-def build_graph():
+def build_graph(memory: InMemorySaver):
     """Method that defines and compiles the graph for the app's agent.
         
     Returns:
@@ -24,13 +28,15 @@ def build_graph():
         Returns:
             Updated state for next node or inference termination."""
         try:
-            inf_response = await lang_model.ainvoke(state['messages'], config={"callbacks": [langfuse_handler]})
+            langfuse_config = {"callbacks": [langfuse_handler]}
+            inf_response = await lang_model.ainvoke(state['messages'], config=langfuse_config)
             ai_message: AIMessage
+            
             if isinstance(lang_model, ChatGoogleGenerativeAI):
                 ai_message: AIMessage = inf_response
-            else:
+            else: # Assume response in chatopenai format
                 print(f"Model inference complete. Returning AIMessage")
-                ai_message: AIMessage = inf_response.content
+                ai_message: AIMessage = AIMessage(content = inf_response.content)
             state['messages'].append(ai_message)
         except Exception as e:
             print(f"Error during model inference. Returning fallback AIMessage...")
@@ -47,7 +53,7 @@ def build_graph():
     graph.add_edge("thinking_node", END)
 
     print("Compiling agent graph")
-    compiled_graph = graph.compile()
+    compiled_graph = graph.compile(checkpointer=memory)
 
     return compiled_graph
 

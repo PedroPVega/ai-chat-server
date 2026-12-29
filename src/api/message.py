@@ -3,7 +3,7 @@ from collections.abc import AsyncIterable
 from fastapi import APIRouter
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 
-from langchain.messages import HumanMessage, AIMessage
+from langchain.messages import HumanMessage
 
 from src.agent import app_agent
 from src.schemas import MessageRequest, MessageResponse
@@ -18,15 +18,15 @@ async def message(request: MessageRequest):
 
     print("Invoking agent object...")
     ai_message, error = await app_agent.invoke_agent(
-        conversation = [],
-        human_message = human_message
+        human_message = human_message,
+        conversation_id=request.conv_session_id
     )
 
     print("Inference with agent object complete, returning response...")
     response = MessageResponse(
         user_id=request.user_id,
         conv_session_id=request.conv_session_id,
-        ai_message=ai_message,
+        ai_message=ai_message.content,
         error=error
     )
 
@@ -41,15 +41,15 @@ async def message(request: MessageRequest) -> AsyncIterable[ServerSentEvent]:
 
     print("Invoking agent object...")
     ai_message, error = await app_agent.invoke_agent(
-        conversation = [],
-        human_message = human_message
+        human_message = human_message,
+        conversation_id=request.conv_session_id
     )
 
     print("Inference with agent object complete, yielding response...")
     response = MessageResponse(
         user_id=request.user_id,
         conv_session_id=request.conv_session_id,
-        ai_message=ai_message,
+        ai_message=ai_message.content,
         error=error
     )
 
